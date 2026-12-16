@@ -237,7 +237,7 @@ func (o *Order) Finalize(ctx context.Context, db DB, csr *x509.CertificateReques
 
 	// Template data
 	data := x509util.NewTemplateData()
-	if o.containsWireIdentifiers() {
+	if o.ContainsWireIdentifiers() {
 		wireDB, ok := db.(WireDB)
 		if !ok {
 			return fmt.Errorf("db %T is not a WireDB", db)
@@ -367,9 +367,9 @@ func (o *Order) Finalize(ctx context.Context, db DB, csr *x509.CertificateReques
 	return nil
 }
 
-// containsWireIdentifiers checks if [Order] contains ACME
+// ContainsWireIdentifiers checks if [Order] contains ACME
 // identifiers for the WireUser or WireDevice types.
-func (o *Order) containsWireIdentifiers() bool {
+func (o *Order) ContainsWireIdentifiers() bool {
 	for _, i := range o.Identifiers {
 		if i.Type == WireUser || i.Type == WireDevice {
 			return true

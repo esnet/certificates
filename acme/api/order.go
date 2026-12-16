@@ -483,6 +483,19 @@ func FinalizeOrder(w http.ResponseWriter, r *http.Request) {
 
 	ca := mustAuthority(ctx)
 
+	// Keep Wire finalization synchronous so CSR validation errors are returned
+	// to the client during finalization.
+	if o.ContainsWireIdentifiers() {
+		if err = o.Finalize(ctx, db, fr.csr, ca, prov); err != nil {
+			render.Error(w, r, acme.WrapErrorISE(err, "error finalizing order"))
+			return
+		}
+		linker.LinkOrder(ctx, o)
+		w.Header().Set("Location", linker.GetLink(ctx, acme.OrderLinkType, o.ID))
+		render.JSON(w, r, o)
+		return
+	}
+
 	// Validate the order is ready without signing yet.
 	if err = o.UpdateStatus(ctx, db); err != nil {
 		render.Error(w, r, acme.WrapErrorISE(err, "error updating order status"))
